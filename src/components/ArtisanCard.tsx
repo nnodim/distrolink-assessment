@@ -31,7 +31,7 @@ export const ArtisanCard: React.FC<ArtisanCardProps> = ({ artisan }) => (
         <div className="flex items-center justify-between">
           <Rating value={artisan.rating} count={artisan.reviewCount} />
           <span className="text-lg font-semibold text-gray-900">
-            ₦{artisan.hourlyRate}/hr
+            ₦{artisan.hourlyRate.toLocaleString()}/hr
           </span>
         </div>
       </div>

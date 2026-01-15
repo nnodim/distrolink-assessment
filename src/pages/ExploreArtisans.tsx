@@ -1,14 +1,13 @@
 import React, { useMemo } from "react";
-import type { Filters } from "../types";
-import { useLocalStorage } from "../hooks/useLocalStorage";
-import { useDebounce } from "../hooks/useDebounce";
-import { useArtisans } from "../hooks/useArtisans";
 import { ArtisanFilters } from "../components/ArtisanFilters";
 import { ArtisanList } from "../components/ArtisanList";
-import { LoadingSpinner } from "../components/Spinner";
-import { ErrorMessage } from "../components/ErrorMessage";
 import { EmptyState } from "../components/EmptyState";
-import { MOCK_ARTISANS } from "../services/mockData";
+import { ErrorMessage } from "../components/ErrorMessage";
+import { LoadingSpinner } from "../components/Spinner";
+import { useArtisans } from "../hooks/useArtisans";
+import { useDebounce } from "../hooks/useDebounce";
+import { useLocalStorage } from "../hooks/useLocalStorage";
+import type { Filters } from "../types";
 
 export const ExploreArtisans: React.FC = () => {
   const [filters, setFilters] = useLocalStorage<Filters>("artisan-filters", {
@@ -27,15 +26,15 @@ export const ExploreArtisans: React.FC = () => {
 
   const { artisans, loading, error, refetch } = useArtisans(activeFilters);
 
-  const trades = useMemo(
-    () => Array.from(new Set(MOCK_ARTISANS.map((a) => a.trade))),
-    []
-  );
+ const trades = useMemo(
+   () => Array.from(new Set(artisans.map((a) => a.trade))),
+   [artisans]
+ );
 
-  const locations = useMemo(
-    () => Array.from(new Set(MOCK_ARTISANS.map((a) => a.location))),
-    []
-  );
+ const locations = useMemo(
+   () => Array.from(new Set(artisans.map((a) => a.location))),
+   [artisans]
+ );
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">

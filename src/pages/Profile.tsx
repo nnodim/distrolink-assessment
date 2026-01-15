@@ -79,7 +79,7 @@ export const ArtisanProfile: React.FC = () => {
           <div className="text-right">
             <Badge status={artisan.availability} />
             <p className="text-2xl font-bold text-gray-900 mt-4">
-              ${artisan.hourlyRate}/hr
+              ₦{artisan.hourlyRate.toLocaleString()}/hr
             </p>
           </div>
         </div>
@@ -97,8 +97,12 @@ export const ArtisanProfile: React.FC = () => {
                   key={item.id}
                   className="bg-gray-100 rounded-lg p-6 text-center"
                 >
-                  <div className="w-full h-40 bg-gray-200 rounded-lg mb-3 flex items-center justify-center">
-                    <span className="text-gray-400">Image Placeholder</span>
+                  <div className="w-full bg-gray-200 rounded-lg mb-3 flex items-center justify-center">
+                    <img
+                      src={"/image.avif"}
+                      alt={item.title}
+                      className="max-w-full max-h-full"
+                    />
                   </div>
                   <p className="font-medium text-gray-900">{item.title}</p>
                 </div>

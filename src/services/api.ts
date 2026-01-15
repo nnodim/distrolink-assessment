@@ -1,57 +1,70 @@
 import type { Artisan, ServiceRequest, AnalyticsData, Filters } from "../types";
-import { MOCK_ARTISANS, MOCK_ANALYTICS } from "./mockData";
 
-const delay = (ms: number): Promise<void> =>
-  new Promise((resolve) => setTimeout(resolve, ms));
+const BASE_URL = "http://localhost:3000";
 
 export const api = {
   getArtisans: async (filters?: Partial<Filters>): Promise<Artisan[]> => {
-    await delay(600);
-
-    let filtered = [...MOCK_ARTISANS];
+    const params = new URLSearchParams();
 
     if (filters?.search) {
-      const search = filters.search.toLowerCase();
-      filtered = filtered.filter(
-        (a) =>
-          a.name.toLowerCase().includes(search) ||
-          a.trade.toLowerCase().includes(search)
-      );
+      params.append("q", filters.search);
     }
 
     if (filters?.trade) {
-      filtered = filtered.filter((a) => a.trade === filters.trade);
+      params.append("trade", filters.trade);
     }
 
     if (filters?.location) {
-      filtered = filtered.filter((a) => a.location === filters.location);
+      params.append("location", filters.location);
     }
 
-    if (filters?.minRating) {
-      filtered = filtered.filter((a) =>
-        filters.minRating !== undefined ? a.rating >= filters.minRating : true
-      );
+    const res = await fetch(`${BASE_URL}/artisans?${params.toString()}`);
+
+    if (!res.ok) {
+      throw new Error("Failed to fetch artisans");
     }
 
-    return filtered;
+    let data: Artisan[] = await res.json();
+
+    if (filters?.minRating !== undefined) {
+      data = data.filter((a) => a.rating >= filters.minRating!);
+    }
+
+    return data;
   },
 
   getArtisan: async (id: string): Promise<Artisan | null> => {
-    await delay(400);
-    return MOCK_ARTISANS.find((a) => a.id === id) || null;
+    const res = await fetch(`${BASE_URL}/artisans/${id}`);
+
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error("Failed to fetch artisan");
+
+    return res.json();
   },
 
   submitRequest: async (request: ServiceRequest): Promise<void> => {
-    await delay(800);
-    console.log(request);
+    const res = await fetch(`${BASE_URL}/serviceRequests`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...request,
+        createdAt: new Date().toISOString(),
+        status: "pending",
+      }),
+    });
 
-    if (Math.random() < 0.1) {
-      throw new Error("Failed to submit request. Please try again.");
+    if (!res.ok) {
+      throw new Error("Failed to submit request");
     }
   },
 
   getAnalytics: async (): Promise<AnalyticsData> => {
-    await delay(500);
-    return MOCK_ANALYTICS;
+    const res = await fetch(`${BASE_URL}/analytics`);
+
+    if (!res.ok) {
+      throw new Error("Failed to fetch analytics");
+    }
+
+    return res.json();
   },
 };
